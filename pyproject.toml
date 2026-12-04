@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "facemovie"
+dynamic = ["version"]
+description = "Picasa-style face movies (one person's face aligned across years) from digiKam face tags"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = [
+    "opencv-python-headless>=4.8",
+    "numpy",
+    "pillow",
+]
+keywords = ["digikam", "picasa", "face", "slideshow", "timelapse"]
+classifiers = [
+    "Environment :: Console",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Multimedia :: Video",
+]
+
+[project.optional-dependencies]
+heic = ["pillow-heif"]   # iPhone HEIC/HEIF without needing ffmpeg to decode them
+test = ["pytest"]
+
+[project.scripts]
+facemovie = "facemovie.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "facemovie.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,16 @@
+# never commit generated movies or anything listing your photos
+*/frames/
+*/skipped/
+faces.txt
+skipped.tsv
+*.mp4
+*.onnx
+
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
