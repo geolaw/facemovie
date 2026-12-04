@@ -146,6 +146,37 @@ collection has moved, or you're running somewhere else, point it at the new loca
 facemovie "Jane Doe" --root-map /media/olddisk/Pictures=/mnt/photos
 ```
 
+## Tip: give digiKam a read-only view of your photos
+
+`facemovie` only ever reads. digiKam itself, though, can change files when you use it:
+deleting moves photos into a `.dtrash` folder inside the collection, rotating can
+rewrite a JPEG, and renaming or drag-and-drop moves files. If the originals are an
+archive you don't want touched (a backup, a NAS share, a Google Takeout), point digiKam
+at a **read-only bind mount** of the folder instead of the folder itself. Face tagging
+still works, because names and face regions are stored in digiKam's own database.
+
+On Linux:
+
+```sh
+sudo mkdir -p /mnt/photos-ro
+sudo mount --bind -o ro "/path/to/My Photos" /mnt/photos-ro
+touch /mnt/photos-ro/test     # should fail: "Read-only file system"
+```
+
+To keep it across reboots, add a line to `/etc/fstab`. Write spaces in paths as
+`\040`. The `x-systemd.requires-mounts-for` option is only needed if the photos are on a
+network share or another mount, and `nofail` keeps boot going if that share is down:
+
+```
+/path/to/My\040Photos  /mnt/photos-ro  none  bind,ro,nofail,x-systemd.requires-mounts-for=/path/to  0 0
+```
+
+Then run `sudo systemctl daemon-reload` and check with `findmnt --verify`. In digiKam,
+add `/mnt/photos-ro` as the collection. When the first-run wizard asks, keep the
+database on a local disk, not a network share (SQLite and NFS don't mix), and choose
+not to write metadata into files. digiKam warns that the folder isn't writable: that's
+expected, so click OK.
+
 ## Privacy
 
 Everything runs locally. The only network access is the one-time download of the
