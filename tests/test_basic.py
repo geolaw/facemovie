@@ -103,3 +103,23 @@ def test_list_roundtrip(tmp_path):
     p = tmp_path / "faces.txt"
     digikam.write_list(str(p), [f])
     assert digikam.read_list(str(p)) == [f]
+
+
+def test_connect_sees_uncheckpointed_wal(tmp_path):
+    """digiKam in WAL mode: committed changes can sit in the -wal file; we must still see them."""
+    db = tmp_path / "digikam4.db"
+    w = sqlite3.connect(db)
+    w.execute("pragma journal_mode=wal")
+    w.execute("pragma wal_autocheckpoint=0")
+    w.execute("create table t (x int)")
+    w.execute("insert into t values (42)")
+    w.commit()                                    # writer stays open, nothing checkpointed
+    assert (tmp_path / "digikam4.db-wal").stat().st_size > 0
+    with digikam.connect(db) as con:
+        assert con.execute("select x from t").fetchall() == [(42,)]
+    w.close()
+
+
+def test_connect_missing_db(tmp_path):
+    with pytest.raises(digikam.DigikamError, match="not found"):
+        digikam.connect(tmp_path / "nope.db")

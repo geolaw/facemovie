@@ -13,7 +13,7 @@ faces but has no face movie, so this tool reads digiKam's database and builds on
 ## What it does
 
 - Reads digiKam's database **read-only**. It never writes to the database or your photos,
-  and works while digiKam is open.
+  and works while digiKam is open, including in WAL mode.
 - Uses the confirmed face regions you tagged in digiKam, plus the photo dates.
 - Finds the eyes with OpenCV's YuNet face detector (the same model digiKam uses) and
   aligns each photo on them. The zoom comes from the face box, so side-on shots don't

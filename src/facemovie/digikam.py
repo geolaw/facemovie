@@ -63,9 +63,23 @@ def find_database() -> Path:
 
 
 def connect(db: Path) -> sqlite3.Connection:
-    # immutable=1: read without taking locks, so this works while digiKam is running. Never writes.
-    uri = "file:" + urllib.parse.quote(str(Path(db).resolve())) + "?immutable=1"
-    return sqlite3.connect(uri, uri=True)
+    """Open digiKam's database strictly read-only (never writes).
+
+    mode=ro sees everything digiKam has saved, including changes still in the -wal file when
+    digiKam uses WAL mode, and waits briefly if digiKam is mid-write.  If that can't open (e.g. a
+    WAL database in a folder we can't write the -shm index to), fall back to immutable=1, which
+    reads the main file only and may miss the most recent changes."""
+    base = "file:" + urllib.parse.quote(str(Path(db).resolve()))
+    if not Path(db).is_file():
+        raise DigikamError(f"database not found: {db}")
+    try:
+        con = sqlite3.connect(base + "?mode=ro", uri=True, timeout=30)
+        con.execute("select count(*) from sqlite_master").fetchone()
+        return con
+    except sqlite3.OperationalError as e:
+        print(f"facemovie: read-only open failed ({e}); reading the main file only, "
+              "recent digiKam changes may be missing", file=sys.stderr)
+        return sqlite3.connect(base + "?immutable=1", uri=True)
 
 
 # ---------------------------------------------------------------- album roots → real paths
